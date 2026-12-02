@@ -82,11 +82,28 @@ Il campo sede_id dell'entità Evento è una chiave esterna che fa riferimento a 
 
 Il progetto contiene 6 eventi e 3 sedi.
 
-## Aggiornamento e visualizzazione dei dati
 
-I dati vengono aggiornati da chi gestisce il sito, modificando i file JSON nella repository GitHub e pubblicando le modifiche tramite GitHub Pages.
+## Gestione e aggiornamento dei dati
 
-La pagina Programma legge i due JSON con JavaScript e visualizza automaticamente titolo, data, orario, categoria, descrizione, immagine e nome della sede di ogni evento.
+I dati del festival Segnale sono gestiti attraverso il documento Google Fogli "Segnale — dati", composto da due schede:
+
+- eventi: contiene i 6 appuntamenti del festival.
+- sedi: contiene le 3 sedi del festival.
+
+Le due schede vengono pubblicate sul web in formato CSV.
+
+Il sito recupera automaticamente i dati attraverso JavaScript, utilizzando fetch e la libreria Papa Parse.
+
+Gli identificativi id e sede_id vengono convertiti in numeri per permettere il corretto collegamento tra eventi e sedi.
+
+Le persone autorizzate a modificare il foglio possono aggiornare titoli, descrizioni, orari e sedi direttamente da Google Fogli.
+
+Le modifiche ai dati non richiedono interventi sul codice HTML né nuovi commit su GitHub.
+
+I file JSON originali rimangono nella repository come copia di riferimento.
+
+Il sito mostra un messaggio quando i dati non sono disponibili, quando non ci sono eventi oppure quando una sede non viene trovata.
+
 
 ## Diagramma Evento–Sede
 
