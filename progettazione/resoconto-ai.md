@@ -41,3 +41,43 @@
 L'AI mi ha aiutata a comprendere il collegamento tra Google Fogli e il sito web, a modificare il codice JavaScript e a verificare il corretto funzionamento delle modifiche.
 
 Ho imparato che è possibile aggiornare i contenuti di un sito direttamente da un foglio di calcolo pubblicato, senza modificare ogni volta il codice o effettuare nuovi commit su GitHub.
+
+
+## Sessione 5 — Esercitazione 10: database Supabase
+
+### Attività svolte
+
+- Ho utilizzato ChatGPT per comprendere la nuova consegna e configurare il database Supabase.
+- Ho creato le tabelle `eventi` e `sedi`, importando i 6 appuntamenti e le 3 sedi del festival.
+- Ho verificato il formato delle date e la struttura dei dati importati.
+- Ho configurato le chiavi primarie e la relazione tra `eventi.sede_id` e `sedi.id`.
+- Con l'aiuto dell'AI ho modificato `programma.html` per recuperare gli eventi direttamente da Supabase, sostituendo Google Fogli e Papa Parse.
+- Ho modificato `info.html` per caricare automaticamente le fotografie e le informazioni delle sedi dal database.
+- Ho mantenuto le immagini nella cartella locale `assets/luoghi`, utilizzando i percorsi memorizzati su Supabase.
+
+### Difficoltà incontrate
+
+Durante il lavoro ho incontrato alcune difficoltà:
+
+- Nella creazione della relazione tra le tabelle, perché inizialmente le chiavi primarie comprendevano più colonne.
+- Nella visualizzazione delle date, che causavano l'errore JavaScript `Invalid time value`.
+- Nell'individuazione delle righe di codice da modificare senza compromettere la grafica del sito.
+- Nella configurazione delle chiavi API e nel collegamento tra Supabase e Visual Studio Code.
+
+Ho utilizzato ChatGPT per comprendere i messaggi di errore, individuare le parti di codice da correggere e verificare ogni passaggio.
+
+### Verifiche effettuate
+
+- Ho controllato che nella pagina Programma comparissero tutti e 6 gli appuntamenti.
+- Ho verificato che nella pagina Info e luoghi comparissero le 3 fotografie, con nomi e indirizzi.
+- Ho controllato il funzionamento della galleria, della mappa e del meteo.
+- Ho verificato che la protezione RLS fosse attiva su entrambe le tabelle.
+- Ho sostituito la Secret key nel codice con una Publishable key e revocato la chiave segreta precedentemente esposta.
+
+### Considerazioni
+
+Questa esercitazione mi ha permesso di comprendere meglio il funzionamento di un database relazionale e il collegamento tra un sito web e Supabase.
+
+Ho imparato che i contenuti possono essere aggiornati attraverso il database senza dover modificare ogni volta il codice HTML.
+
+L'intelligenza artificiale mi ha aiutato soprattutto a comprendere gli errori tecnici e ad affrontare le modifiche un passaggio alla volta, verificandone personalmente il risultato.

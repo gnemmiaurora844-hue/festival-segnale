@@ -54,46 +54,12 @@
 <div class="swiper sedi-swiper" aria-label="Galleria fotografica delle tre sedi">
   <div class="swiper-wrapper">
 
-    <!-- FOTO 1 -->
-    <div class="swiper-slide">
-      <figure class="sede-slide">
-        <img src="assets/luoghi/sede-centrale.jpg"
-             alt="Fotografia della sede centrale del Politecnico di Torino">
-        <figcaption>
-          <strong>Sede centrale</strong>
-          Corso Duca degli Abruzzi 24, Torino.
-          Officina Nord nel festival immaginario.
-        </figcaption>
-      </figure>
-    </div>
-
-    <!-- FOTO 2 -->
-    <div class="swiper-slide">
-      <figure class="sede-slide">
-        <img src="assets/luoghi/politecnico-valentino.jpg"
-             alt="Cortile del Politecnico di Torino al Valentino">
-        <figcaption>
-          <strong>Politecnico al Valentino</strong>
-          Viale Mattioli 39, Torino.
-          Spazio Forma nel festival immaginario.
-        </figcaption>
-      </figure>
-    </div>
-
-    <!-- FOTO 3 -->
-    <div class="swiper-slide">
-      <figure class="sede-slide">
-        <img src="assets/luoghi/mirafiori.jpg"
-             alt="Edificio della sede di Mirafiori con struttura esterna rossa">
-        <figcaption>
-          <strong>Sede di Mirafiori</strong>
-          Corso Luigi Settembrini 178, Torino.
-          Cortile Comune nel festival immaginario.
-        </figcaption>
-      </figure>
-    </div>
-
+    
+<!-- Le fotografie saranno caricate da Supabase -->
+<div class="swiper-slide">
+  <p>Caricamento delle sedi...</p>
   </div>
+   </div>
 
   <!-- Pulsanti per cambiare fotografia -->
   <div class="swiper-button-prev"></div>
@@ -193,27 +159,107 @@
 
 <script src="https://cdn.jsdelivr.net/npm/swiper@14.4.0/swiper-bundle.min.js"></script>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
+
 <script>
-  const galleria = new Swiper('.sedi-swiper', {
-    slidesPerView: 1,
-    spaceBetween: 20,
-    loop: false,
-    autoplay: false,
+  async function caricaSedi() {
+    const contenitore = document.querySelector(
+      ".sedi-swiper .swiper-wrapper"
+    );
 
-    keyboard: {
-      enabled: true,
-      onlyInViewport: true
-    },
+    try {
+      // Collegamento al database Supabase
+      const SUPABASE_URL = "https://qtzjmrugrjymillkkgjx.supabase.co";
+      const SUPABASE_KEY = "sb_publishable_XCoxfH2zxwlGnjBVbM4oJA_iO7sD1h9";
 
-    navigation: {
-      nextEl: '.swiper-button-next',
-      prevEl: '.swiper-button-prev'
-    },
+      const database = supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_KEY
+      );
 
-    pagination: {
-      el: '.swiper-pagination',
+      // Recuperiamo le tre sedi
+      const { data: sedi, error } = await database
+        .from("sedi")
+        .select("*")
+        .order("id");
+
+      if (error) throw error;
+
+      if (!sedi || sedi.length === 0) {
+        throw new Error("Nessuna sede disponibile");
+      }
+
+      // Eliminiamo il messaggio di caricamento
+      contenitore.replaceChildren();
+
+      // Creiamo una fotografia per ogni sede
+      sedi.forEach(sede => {
+        const slide = document.createElement("div");
+        slide.className = "swiper-slide";
+
+        const figura = document.createElement("figure");
+        figura.className = "sede-slide";
+
+        const immagine = document.createElement("img");
+        immagine.src = sede.immagine;
+        immagine.alt = sede.immagine_alt || sede.nome;
+
+        const didascalia = document.createElement("figcaption");
+
+        const titolo = document.createElement("strong");
+        titolo.textContent = sede.luogo || sede.nome;
+
+        didascalia.append(
+          titolo,
+          document.createElement("br"),
+          document.createTextNode(sede.indirizzo || ""),
+          document.createElement("br"),
+          document.createTextNode(sede.nome || "")
+        );
+
+        figura.append(immagine, didascalia);
+        slide.appendChild(figura);
+        contenitore.appendChild(slide);
+      });
+
+    } catch (errore) {
+      console.error("Errore caricamento sedi:", errore);
+
+      contenitore.replaceChildren();
+
+      const messaggio = document.createElement("div");
+      messaggio.className = "swiper-slide";
+      messaggio.textContent =
+        "Impossibile caricare le sedi. Riprova più tardi.";
+
+      contenitore.appendChild(messaggio);
     }
-  });
+
+    // Avviamo la galleria dopo aver caricato i dati
+    new Swiper(".sedi-swiper", {
+      slidesPerView: 1,
+      spaceBetween: 20,
+      loop: false,
+      autoplay: false,
+
+      keyboard: {
+        enabled: true,
+        onlyInViewport: true
+      },
+
+      navigation: {
+        nextEl: ".swiper-button-next",
+        prevEl: ".swiper-button-prev"
+      },
+
+      pagination: {
+        el: ".swiper-pagination",
+        clickable: true
+      }
+    });
+  }
+
+  caricaSedi();
 </script>
 
 <script>

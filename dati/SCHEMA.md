@@ -83,26 +83,28 @@ Il campo sede_id dell'entità Evento è una chiave esterna che fa riferimento a 
 Il progetto contiene 6 eventi e 3 sedi.
 
 
-## Gestione e aggiornamento dei dati
 
-I dati del festival Segnale sono gestiti attraverso il documento Google Fogli "Segnale — dati", composto da due schede:
+## Esercitazione 9 — Gestione dei dati con Google Fogli
 
-- eventi: contiene i 6 appuntamenti del festival.
-- sedi: contiene le 3 sedi del festival.
+Nell'esercitazione precedente, i dati del festival Segnale erano gestiti attraverso il documento Google Fogli "Segnale — dati", composto da due schede:
 
-Le due schede vengono pubblicate sul web in formato CSV.
+- `eventi`: conteneva i 6 appuntamenti del festival.
+- `sedi`: conteneva le 3 sedi del festival.
 
-Il sito recupera automaticamente i dati attraverso JavaScript, utilizzando fetch e la libreria Papa Parse.
+Le due schede erano pubblicate sul web in formato CSV.
 
-Gli identificativi id e sede_id vengono convertiti in numeri per permettere il corretto collegamento tra eventi e sedi.
+Il sito recuperava automaticamente i dati attraverso JavaScript, utilizzando `fetch` e la libreria Papa Parse.
 
-Le persone autorizzate a modificare il foglio possono aggiornare titoli, descrizioni, orari e sedi direttamente da Google Fogli.
+Gli identificativi `id` e `sede_id` venivano convertiti in numeri per collegare correttamente eventi e sedi.
 
-Le modifiche ai dati non richiedono interventi sul codice HTML né nuovi commit su GitHub.
+Le persone autorizzate potevano modificare titoli, descrizioni, orari e sedi direttamente da Google Fogli, senza intervenire nel codice HTML.
 
-I file JSON originali rimangono nella repository come copia di riferimento.
+I file JSON originali sono rimasti nella repository come copia di riferimento.
 
-Il sito mostra un messaggio quando i dati non sono disponibili, quando non ci sono eventi oppure quando una sede non viene trovata.
+Il sito prevedeva messaggi di errore quando i dati non erano disponibili, quando non esistevano eventi oppure quando una sede non veniva trovata.
+
+Questo sistema è stato successivamente sostituito da Supabase nell'esercitazione 10.
+
 
 
 ## Diagramma Evento–Sede
@@ -131,3 +133,54 @@ erDiagram
 ```
 
 Una sede può ospitare zero o più eventi, mentre ogni evento si svolge in una sola sede.
+
+
+## Esercitazione 10 — Gestione dei dati con Supabase
+
+Il sito Festival Segnale utilizza ora Supabase come database per gestire gli eventi e le sedi del festival.
+
+### Struttura del database
+
+Sono presenti due tabelle:
+
+- `eventi`: contiene i 6 appuntamenti del festival, con titolo, data, orario, categoria, descrizione, immagine e sede di riferimento.
+- `sedi`: contiene le 3 sedi del festival, con nome, luogo, indirizzo, immagine, testo alternativo e coordinate geografiche.
+
+### Relazione tra le tabelle
+
+La colonna `id` è la chiave primaria di ciascuna tabella.
+
+La colonna `sede_id` della tabella `eventi` è una chiave esterna che fa riferimento a `sedi.id`.
+
+Ogni evento appartiene a una sola sede, mentre una sede può ospitare più eventi.
+
+### Collegamento al sito
+
+Il sito recupera automaticamente i dati da Supabase attraverso JavaScript e la libreria Supabase JS.
+
+- `programma.html` legge le tabelle `eventi` e `sedi` per generare le schede degli appuntamenti.
+- `info.html` legge la tabella `sedi` per creare dinamicamente la galleria fotografica.
+- Le fotografie sono conservate nella cartella `assets/luoghi` del progetto. Supabase contiene i loro percorsi.
+
+La gestione dei contenuti è quindi passata dai file JSON locali, poi da Google Fogli, al database Supabase.
+
+### Aggiornamento e sicurezza
+
+Gli eventi e le sedi possono essere aggiornati attraverso il Table Editor di Supabase, senza modificare direttamente il codice HTML.
+
+Su entrambe le tabelle è attiva la Row Level Security (RLS).
+
+Sono state configurate policy per consentire la lettura pubblica dei dati.
+
+Il sito utilizza una Publishable key. Le Secret key non vengono inserite nel codice pubblico.
+
+### Verifiche effettuate
+
+- Importati 6 eventi e 3 sedi.
+- Configurate le chiavi primarie.
+- Creata la relazione tra eventi e sedi.
+- Verificato il funzionamento del programma dinamico.
+- Verificato il caricamento delle tre fotografie nella galleria.
+- Controllato che mappa e meteo continuino a funzionare.
+- Verificata l'attivazione di RLS su entrambe le tabelle.
+

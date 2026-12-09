@@ -40,55 +40,37 @@
 
   <footer class="site-footer"><div class="container"><p>Segnale · Progetto didattico · Festival immaginario</p></div></footer>
 
-<script src="https://cdn.jsdelivr.net/npm/papaparse@5/papaparse.min.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
 <script>
 async function caricaEventi() {
   const griglia = document.getElementById("griglia-eventi");
 
   try {
  
-    // Leggiamo i dati pubblicati su Google Fogli
-  
-const urlEventi = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQDgAP8jhMv6hgiJNXTpIfb2uWgJMgHAOi8qTkb7Ioell-yunFIh6CP2HJyyl_d5DIP3Mu2m0IVrDL7/pub?gid=570142444&single=true&output=csv";
+   
+    // Collegamento al database Supabase
+    
+const SUPABASE_URL = "https://qtzjmrugrjymillkkgjx.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_XCoxfH2zxwlGnjBVbM4oJA_iO7sD1h9";
 
-    const urlSedi = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQDgAP8jhMv6hgiJNXTpIfb2uWgJMgHAOi8qTkb7Ioell-yunFIh6CP2HJyyl_d5DIP3Mu2m0IVrDL7/pub?gid=327792352&single=true&output=csv";
+    const database = supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
 
-    const [rispostaEventi, rispostaSedi] = await Promise.all([
-      fetch(urlEventi),
-      fetch(urlSedi)
+    // Leggiamo gli eventi e le sedi da Supabase
+    const [risultatoEventi, risultatoSedi] = await Promise.all([
+      database.from("eventi").select("*"),
+      database.from("sedi").select("*")
     ]);
 
-    if (!rispostaEventi.ok || !rispostaSedi.ok) {
-      throw new Error("Errore nel caricamento dei dati");
+    if (risultatoEventi.error || risultatoSedi.error) {
+      throw risultatoEventi.error || risultatoSedi.error;
     }
 
-    const testoEventi = await rispostaEventi.text();
-    const testoSedi = await rispostaSedi.text();
-
-    const datiEventi = Papa.parse(testoEventi, {
-      header: true,
-      skipEmptyLines: true
-    });
-
-    const datiSedi = Papa.parse(testoSedi, {
-      header: true,
-      skipEmptyLines: true
-    });
-
-    if (datiEventi.errors.length || datiSedi.errors.length) {
-      throw new Error("Errore nella lettura dei CSV");
-    }
-
-    const eventi = datiEventi.data.map(evento => ({
-      ...evento,
-      id: Number(evento.id),
-      sede_id: Number(evento.sede_id)
-    }));
-
-    const sedi = datiSedi.data.map(sede => ({
-      ...sede,
-      id: Number(sede.id)
-    }));
+    const eventi = risultatoEventi.data;
+    const sedi = risultatoSedi.data;
 
     if (!Array.isArray(eventi) || !Array.isArray(sedi)) {
       throw new Error("Formato dei dati non valido");
@@ -109,13 +91,25 @@ const urlEventi = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQDgAP8jhMv6h
     // Creiamo una scheda per ogni evento
     eventi.forEach(evento => {
       const sede = sedi.find(s => s.id === evento.sede_id);
+   
+const testoData = String(evento.data ?? "").trim();
 
-      const data = new Date(evento.data + "T12:00:00");
-      const dataFormattata = new Intl.DateTimeFormat("it-IT", {
-        weekday: "long",
-        day: "numeric",
-        month: "long"
-      }).format(data);
+let dataISO = testoData;
+const formatoItaliano = testoData.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+
+if (formatoItaliano) {
+  dataISO = `${formatoItaliano[3]}-${formatoItaliano[2]}-${formatoItaliano[1]}`;
+}
+
+const data = new Date(dataISO + "T12:00:00");
+
+const dataFormattata = Number.isNaN(data.getTime())
+  ? (testoData || "Data da definire")
+  : new Intl.DateTimeFormat("it-IT", {
+      weekday: "long",
+      day: "numeric",
+      month: "long"
+    }).format(data);
 
       const articolo = document.createElement("article");
       articolo.className = "event-card";
